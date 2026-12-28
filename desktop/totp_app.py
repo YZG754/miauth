@@ -8,6 +8,7 @@ import base64, hashlib, hmac, json, os, struct, sys, time, urllib.request, base6
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
 
+VERSION = "1.1.0"
 DATA_DIR = Path.home() / ".totp-authenticator"
 DATA_FILE = DATA_DIR / "accounts.json"
 
@@ -36,6 +37,13 @@ def parse_otpauth(uri: str) -> dict:
     return {"issuer": q.get("issuer", [iss or "Unnamed"])[0], "account": acc,
             "secret": secret, "digits": int(q.get("digits", [6])[0]),
             "period": int(q.get("period", [30])[0])}
+
+def account_order(accounts: list) -> list:
+    """Indices sorted pinned-first (stable); old data without 'pinned' counts as unpinned."""
+    return sorted(range(len(accounts)), key=lambda i: not accounts[i].get("pinned"))
+
+def next_totp(secret_b32: str, at: float = None, digits: int = 6, period: int = 30) -> str:
+    return totp(secret_b32, (time.time() if at is None else at) + period, digits, period)
 
 # ---------- Encrypted backup (same format as web version) ----------
 def _key(password: str, salt: bytes) -> bytes:
@@ -73,7 +81,7 @@ def save_accounts(accounts: list):
 
 # ---------- i18n ----------
 STRINGS = {
- "zh": dict(guide="首次使用：粘贴 otpauth 链接添加账号，点验证码复制。\n· 全局热键 Ctrl+Alt+T：鼠标旁弹出速选窗，数字键复制（设置里可改）\n· 关窗口最小化到系统托盘，托盘右键可复制验证码/同步/退出\n· 记得导出加密备份并记住密码；同步可用自己的 WebDAV（坚果云等）", title="Miauth · 双重验证", sub="双重验证码（TOTP）· 纯本地运行 · 点验证码复制 · 本机数据未加密，务必做加密备份",
+ "zh": dict(searchPh="搜索服务名 / 账号…", pin="置顶", unpin="取消置顶", copied="已复制 {0}", nextCode="下一个 {0}", count="共 {0} 个账号", noMatch="没有匹配的账号", empty="还没有账号，粘贴 otpauth 链接或手动添加", themeMiaosi="喵斯风", themeSimple="简约风", guide="首次使用：粘贴 otpauth 链接添加账号，点验证码复制。\n· 全局热键 Ctrl+Alt+T：鼠标旁弹出速选窗，数字键复制（设置里可改）\n· 关窗口最小化到系统托盘，托盘右键可复制验证码/同步/退出\n· 记得导出加密备份并记住密码；同步可用自己的 WebDAV（坚果云等）", title="Miauth · 双重验证", sub="双重验证码（TOTP）· 纯本地运行 · 点验证码复制 · 本机数据未加密，务必做加密备份",
    addUri="粘贴链接添加", addManual="手动添加", delete="删除选中", export="导出加密备份", import_="导入备份",
    davUp="WebDAV 上传 ↑", davDown="WebDAV 下载 ↓", badKey="密钥错误", unnamed="未命名",
    pwTitle="备份密码", pwLabel="密码（至少 6 位）：", addTitle="添加账号", uriLabel="粘贴 otpauth:// 链接：",
@@ -82,7 +90,7 @@ STRINGS = {
    imported="导入 {0} 个账号", importFail="导入失败", pwWrong="（密码对吗？）", davTitle="WebDAV 同步",
    davUrl="文件地址（如 https://dav.jianguoyun.com/dav/totp-backup.json）：", davUser="账号：", davPass="应用密码：",
    upOk="已上传同步", synced="同步完成，新增 {0} 个", settings="设置", hotkey="全局热键（如 ctrl+alt+t）：", autostart="开机自启", openApp="打开", quit="退出", sync="同步", copyCode="复制验证码", quickPick="速选（数字键复制，Esc 关闭）", saved="设置已保存", hotkeyFail="热键注册失败（可能被占用或缺 pynput）", trayHint="已最小化到系统托盘", davFail="WebDAV 失败"),
- "en": dict(guide="First run: paste an otpauth link to add an account, click a code to copy.\n- Global hotkey Ctrl+Alt+T: quick-pick popup next to the cursor, number keys copy (configurable in Settings)\n- Closing minimizes to the system tray; tray right-click copies codes / syncs / quits\n- Export an encrypted backup and remember its password; sync via your own WebDAV", title="Miauth · Two-Factor Authentication", sub="2FA / TOTP codes · Fully local · click a code to copy · local data unencrypted, keep an encrypted backup",
+ "en": dict(searchPh="Search service / account…", pin="Pin", unpin="Unpin", copied="Copied {0}", nextCode="Next {0}", count="{0} account(s)", noMatch="No matching accounts", empty="No accounts yet — paste an otpauth link or add manually", themeMiaosi="Miaosi", themeSimple="Simple", guide="First run: paste an otpauth link to add an account, click a code to copy.\n- Global hotkey Ctrl+Alt+T: quick-pick popup next to the cursor, number keys copy (configurable in Settings)\n- Closing minimizes to the system tray; tray right-click copies codes / syncs / quits\n- Export an encrypted backup and remember its password; sync via your own WebDAV", title="Miauth · Two-Factor Authentication", sub="2FA / TOTP codes · Fully local · click a code to copy · local data unencrypted, keep an encrypted backup",
    addUri="Add from link", addManual="Add manually", delete="Delete selected", export="Export encrypted backup", import_="Import backup",
    davUp="WebDAV upload ↑", davDown="WebDAV download ↓", badKey="Bad secret", unnamed="Unnamed",
    pwTitle="Backup password", pwLabel="Password (at least 6 characters):", addTitle="Add account", uriLabel="Paste otpauth:// link:",
@@ -91,7 +99,7 @@ STRINGS = {
    imported="Imported {0} account(s)", importFail="Import failed", pwWrong=" (is the password correct?)", davTitle="WebDAV sync",
    davUrl="File URL (e.g. https://dav.jianguoyun.com/dav/totp-backup.json):", davUser="Username:", davPass="App password:",
    upOk="Uploaded", synced="Synced, {0} new account(s)", settings="Settings", hotkey="Global hotkey (e.g. ctrl+alt+t):", autostart="Start at login", openApp="Open", quit="Quit", sync="Sync", copyCode="Copy code", quickPick="Quick pick (number key copies, Esc closes)", saved="Settings saved", hotkeyFail="Hotkey registration failed (in use, or pynput missing)", trayHint="Minimized to system tray", davFail="WebDAV failed"),
- "ja": dict(guide="初回ガイド：otpauth リンクを貼ってアカウント追加、コードをクリックでコピー。\n・グローバルホットキー Ctrl+Alt+T：カーソル横にクイック選択、数字キーでコピー（設定で変更可）\n・閉じるとシステムトレイに最小化。トレイ右クリックでコピー/同期/終了\n・暗号化バックアップを書き出してパスワードを覚えてください。同期は自分の WebDAV で", title="Miauth · 二段階認証", sub="二段階認証コード（TOTP）· 完全ローカル動作 · コードをクリックでコピー · ローカルデータは未暗号化、暗号化バックアップを保管してください",
+ "ja": dict(searchPh="サービス名 / アカウントを検索…", pin="ピン留め", unpin="ピン解除", copied="コピーしました {0}", nextCode="次 {0}", count="{0} 件のアカウント", noMatch="一致するアカウントがありません", empty="アカウントがまだありません。otpauth リンクを貼るか手動で追加", themeMiaosi="ミャオス風", themeSimple="シンプル", guide="初回ガイド：otpauth リンクを貼ってアカウント追加、コードをクリックでコピー。\n・グローバルホットキー Ctrl+Alt+T：カーソル横にクイック選択、数字キーでコピー（設定で変更可）\n・閉じるとシステムトレイに最小化。トレイ右クリックでコピー/同期/終了\n・暗号化バックアップを書き出してパスワードを覚えてください。同期は自分の WebDAV で", title="Miauth · 二段階認証", sub="二段階認証コード（TOTP）· 完全ローカル動作 · コードをクリックでコピー · ローカルデータは未暗号化、暗号化バックアップを保管してください",
    addUri="リンクから追加", addManual="手動で追加", delete="選択を削除", export="暗号化バックアップを書き出し", import_="バックアップを読み込み",
    davUp="WebDAV アップロード ↑", davDown="WebDAV ダウンロード ↓", badKey="秘密鍵エラー", unnamed="無名",
    pwTitle="バックアップパスワード", pwLabel="パスワード（6文字以上）：", addTitle="アカウント追加", uriLabel="otpauth:// リンクを貼り付け：",
@@ -171,33 +179,89 @@ def main():
     app = QApplication(sys.argv)
     accounts = load_accounts()
     settings = load_settings()
-    state = {"lang": load_lang(), "hotkey": settings.get("hotkey", "ctrl+alt+t"), "autostart": bool(settings.get("autostart")), "quitting": False}
+    state = {"theme": settings.get("theme", "miaosi"), "lang": load_lang(), "hotkey": settings.get("hotkey", "ctrl+alt+t"), "autostart": bool(settings.get("autostart")), "quitting": False}
     t = lambda k: STRINGS[state["lang"]][k]
 
     win = QWidget(); win.resize(440, 660)
     lay = QVBoxLayout(win)
     top = QHBoxLayout()
     sub_label = QLabel(); sub_label.setWordWrap(True); top.addWidget(sub_label, 1)
+    theme_box = QComboBox(); theme_box.addItems(["喵斯风", "简约风"])
+    theme_box.setCurrentIndex(0 if state["theme"] == "miaosi" else 1)
+    top.addWidget(theme_box)
     lang_box = QComboBox(); lang_box.addItems(["中文", "English", "日本語"])
     lang_box.setCurrentIndex(["zh", "en", "ja"].index(state["lang"]))
     top.addWidget(lang_box); lay.addLayout(top)
     bar = QProgressBar(); bar.setRange(0, 300); bar.setTextVisible(False); bar.setFixedHeight(5)
     lay.addWidget(bar)
+    tools = QHBoxLayout()
+    search_box = QLineEdit(); search_box.setClearButtonEnabled(True); search_box.textChanged.connect(lambda _=None: refresh()); tools.addWidget(search_box, 1)
+    count_label = QLabel(); tools.addWidget(count_label); lay.addLayout(tools)
     lst = QListWidget(); lay.addWidget(lst, 1)
+    status_label = QLabel(); lay.addWidget(status_label)
     buttons = {}
+
+    def apply_theme():
+        dark = True
+        try:
+            from PySide6.QtCore import Qt as _Qt
+            dark = app.styleHints().colorScheme() != _Qt.ColorScheme.Light
+        except Exception:
+            pass
+        if state["theme"] == "miaosi":
+            bg, card, text, muted, line, acc, acc2, gold = (
+                ("#17102a", "#221840", "#f1eaff", "#a794d6", "#3a2a63", "#a78bfa", "#f472b6", "#f0c24b") if dark
+                else ("#f3efff", "#fffafd", "#2a1e4f", "#8a7bb8", "#e3d7ff", "#8b5cf6", "#ec4899", "#d4a017"))
+        else:
+            bg, card, text, muted, line, acc, acc2, gold = (
+                ("#111318", "#1a1d23", "#eceef1", "#9aa1ab", "#2a2e36", "#d4a856", "#d4a856", "#d4a856") if dark
+                else ("#f4f4f2", "#ffffff", "#1c1e22", "#7a7f87", "#e6e6e1", "#b98a3e", "#b98a3e", "#b98a3e"))
+        win.setStyleSheet(
+            f"QWidget{{background:{bg};color:{text}}}"
+            f"QListWidget{{background:{card};border:1px solid {line};border-radius:14px;padding:4px}}"
+            f"QListWidget::item{{padding:8px;border-radius:10px}}"
+            f"QListWidget::item:selected{{background:{line}}}"
+            f"QLineEdit,QComboBox{{background:{card};border:1px solid {line};border-radius:10px;padding:6px 10px;color:{text}}}"
+            f"QPushButton{{background:{card};border:1px solid {line};border-radius:10px;padding:7px 10px;color:{text}}}"
+            f"QPushButton:hover{{border-color:{acc2}}}"
+            f"QProgressBar{{background:{line};border:none;border-radius:2px}}"
+            f"QProgressBar::chunk{{background:qlineargradient(x1:0,x2:1,stop:0 {acc},stop:1 {acc2});border-radius:2px}}"
+            f"QLabel{{color:{muted}}}")
+        theme_box.setItemText(0, t("themeMiaosi")); theme_box.setItemText(1, t("themeSimple"))
+    def on_theme(i):
+        state["theme"] = "miaosi" if i == 0 else "simple"
+        settings["theme"] = state["theme"]; save_settings(settings); apply_theme()
+    theme_box.currentIndexChanged.connect(on_theme)
+    try: app.styleHints().colorSchemeChanged.connect(lambda _=None: apply_theme())
+    except Exception: pass
 
     def refresh():
         lst.clear()
-        for a in accounts:
-            try: code = totp(a["secret"], digits=a.get("digits", 6), period=a.get("period", 30))
-            except Exception: code = t("badKey")
-            shown = f"{code[:3]} {code[3:]}" if len(code) == 6 else code
-            item = QListWidgetItem(f"{a.get('issuer') or t('unnamed')}  {a.get('account','')}\n{shown}")
-            item.setData(Qt.ItemDataRole.UserRole, code); lst.addItem(item)
+        q = search_box.text().strip().lower()
+        count_label.setText(t("count").format(len(accounts)) if accounts else "")
+        shown = 0
+        for idx in account_order(accounts):
+            a = accounts[idx]
+            if q and q not in f"{a.get('issuer','')} {a.get('account','')}".lower(): continue
+            try:
+                code = totp(a["secret"], digits=a.get("digits", 6), period=a.get("period", 30))
+                nxt = next_totp(a["secret"], digits=a.get("digits", 6), period=a.get("period", 30))
+            except Exception:
+                code, nxt = t("badKey"), ""
+            fmt = lambda c: f"{c[:3]} {c[3:]}" if len(c) == 6 else c
+            pin_mark = "📌 " if a.get("pinned") else ""
+            text = f"{pin_mark}{a.get('issuer') or t('unnamed')}  {a.get('account','')}\n{fmt(code)}"
+            if nxt: text += f"   {t('nextCode').format(fmt(nxt))}"
+            item = QListWidgetItem(text)
+            item.setData(Qt.ItemDataRole.UserRole, code)
+            item.setData(Qt.ItemDataRole.UserRole + 1, idx)
+            lst.addItem(item); shown += 1
+        if not shown:
+            lst.addItem(t("empty") if not accounts else t("noMatch"))
 
     def retranslate():
         win.setWindowTitle(t("title")); app.setApplicationName(t("title"))
-        sub_label.setText(t("sub"))
+        sub_label.setText(t("sub")); search_box.setPlaceholderText(t("searchPh")); apply_theme()
         for key, btn in buttons.items(): btn.setText(t(key)); btn.setToolTip(t(key))
         refresh()
 
@@ -207,17 +271,26 @@ def main():
         settings["lang"] = state["lang"]; save_settings(settings)
         retranslate()
     lang_box.currentIndexChanged.connect(on_lang)
-    lst.itemClicked.connect(lambda item: QApplication.clipboard().setText(item.data(Qt.ItemDataRole.UserRole)))
+    def copy_item(item):
+        code = item.data(Qt.ItemDataRole.UserRole)
+        if code:
+            QApplication.clipboard().setText(code)
+            status_label.setText(t("copied").format(code))
+            QTimer.singleShot(1600, lambda: status_label.setText(""))
+    lst.itemClicked.connect(copy_item)
 
     def ask_password(title=None):
         pw, ok = QInputDialog.getText(win, title or t("pwTitle"), t("pwLabel"), QLineEdit.EchoMode.Password)
         return pw if ok and len(pw) >= 6 else None
 
     def merge(imported):
-        have = {(a.get("issuer"), a.get("account"), a.get("secret")) for a in accounts}; n = 0
+        have = {(a.get("issuer"), a.get("account"), a.get("secret")): a for a in accounts}; n = 0
         for a in imported:
-            if (a.get("issuer"), a.get("account"), a.get("secret")) not in have:
+            ex = have.get((a.get("issuer"), a.get("account"), a.get("secret")))
+            if ex is None:
                 accounts.append(a); n += 1
+            elif a.get("pinned") and not ex.get("pinned"):
+                ex["pinned"] = True
         save_accounts(accounts); refresh(); return n
 
     def add_uri():
@@ -241,8 +314,10 @@ def main():
         except Exception as e: QMessageBox.warning(win, t("fail"), str(e))
 
     def delete_selected():
-        row = lst.currentRow()
-        if row < 0: return
+        item = lst.currentItem()
+        if item is None: return
+        row = item.data(Qt.ItemDataRole.UserRole + 1)
+        if row is None or row >= len(accounts): return
         a = accounts[row]
         if QMessageBox.question(win, t("delTitle"), t("delConfirm").format(a.get("issuer"), a.get("account"))) \
                 == QMessageBox.StandardButton.Yes:
@@ -329,13 +404,14 @@ def main():
     pop_list = QListWidget(); pop_lay.addWidget(pop_list)
 
     def pop_copy(row):
-        if 0 <= row < len(accounts):
-            QApplication.clipboard().setText(code_of(accounts[row])); popup.hide()
+        order = account_order(accounts)
+        if 0 <= row < len(order):
+            QApplication.clipboard().setText(code_of(accounts[order[row]])); popup.hide()
 
     def show_popup():
         pop_title.setText(t("quickPick")); pop_list.clear()
-        for i, a in enumerate(accounts):
-            code = code_of(a)
+        for i, idx in enumerate(account_order(accounts)):
+            a = accounts[idx]; code = code_of(a)
             shown = f"{code[:3]} {code[3:]}" if len(code) == 6 else code
             num = f"{i+1}. " if i < 9 else "   "
             pop_list.addItem(f"{num}{a.get('issuer') or t('unnamed')} {a.get('account','')}   {shown}")
@@ -384,7 +460,8 @@ def main():
     def rebuild_tray():
         if tray is None: return
         menu = QMenu()
-        for a in accounts:
+        for idx in account_order(accounts):
+            a = accounts[idx]
             act = QAction(f"{a.get('issuer') or t('unnamed')} {a.get('account','')}  {code_of(a)}", menu)
             act.triggered.connect(lambda _=False, acc=a: QApplication.clipboard().setText(code_of(acc)))
             menu.addAction(act)
@@ -436,8 +513,15 @@ def main():
         lst.setCurrentItem(item)
         menu = QMenu(win)
         act = QAction(t("copyCode"), menu)
-        act.triggered.connect(lambda: QApplication.clipboard().setText(item.data(Qt.ItemDataRole.UserRole)))
+        act.triggered.connect(lambda: copy_item(item))
         menu.addAction(act)
+        idx = item.data(Qt.ItemDataRole.UserRole + 1)
+        if idx is not None and idx < len(accounts):
+            act = QAction(t("unpin") if accounts[idx].get("pinned") else t("pin"), menu)
+            def toggle_pin(_=False, i=idx):
+                accounts[i]["pinned"] = not accounts[i].get("pinned")
+                save_accounts(accounts); refresh()
+            act.triggered.connect(toggle_pin); menu.addAction(act)
         act = QAction(t("delete"), menu); act.triggered.connect(delete_selected); menu.addAction(act)
         menu.exec(lst.mapToGlobal(pos))
     lst.customContextMenuRequested.connect(list_menu)
@@ -471,6 +555,14 @@ if __name__ == "__main__":
         blob = encrypt_backup([{"issuer": "GitHub", "account": "YZG754", "secret": "JBSWY3DPEHPK3PXP"}], "test-password")
         assert decrypt_backup(blob, "test-password")[0]["account"] == "YZG754"
         assert set(STRINGS["zh"]) == set(STRINGS["en"]) == set(STRINGS["ja"]), "i18n keys mismatch"
-        print("selftest OK: RFC6238 t=59 -> 287082; AES-GCM round-trip; i18n zh/en/ja keys match")
+        # v1.1.0: pinned-first stable order, old data without pinned, next-code, pinned backup round-trip
+        accs = [{"issuer": "A"}, {"issuer": "B", "pinned": True}, {"issuer": "C"}, {"issuer": "D", "pinned": True}]
+        assert account_order(accs) == [1, 3, 0, 2], account_order(accs)
+        assert next_totp("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", at=59) == totp("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", at=89)
+        blob2 = encrypt_backup([{"issuer": "GitHub", "account": "x", "secret": "JBSWY3DPEHPK3PXP", "pinned": True}], "test-password")
+        assert decrypt_backup(blob2, "test-password")[0]["pinned"] is True
+        old = decrypt_backup(encrypt_backup([{"issuer": "Old", "account": "y", "secret": "JBSWY3DPEHPK3PXP"}], "test-password"), "test-password")
+        assert not old[0].get("pinned")
+        print(f"selftest OK v{VERSION}: RFC6238 t=59 -> 287082; AES-GCM round-trip; i18n zh/en/ja keys match; pinned order; next code; old backup compat")
     else:
         main()
