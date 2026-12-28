@@ -25,9 +25,9 @@
     "48": "icons/icon-48.png"
   },
   "manifest_version": 3,
-  "name": "TOTP Authenticator",
+  "name": "Miauth",
   "permissions": [
     "storage"
   ],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
