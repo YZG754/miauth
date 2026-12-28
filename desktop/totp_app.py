@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TOTP Authenticator (desktop) - fully local, encrypted backup compatible with web/PWA/extension/Android.
+"""Miauth (desktop) - fully local, encrypted backup compatible with web/PWA/extension/Android.
 Sync (no server of ours): encrypted backup file (PBKDF2-SHA256 210k + AES-GCM),
 synced folder, or your own WebDAV (e.g. Jianguoyun). UI: zh/en/ja.
 Local data: ~/.totp-authenticator/accounts.json (unencrypted; not for public computers).
@@ -73,7 +73,7 @@ def save_accounts(accounts: list):
 
 # ---------- i18n ----------
 STRINGS = {
- "zh": dict(guide="首次使用：粘贴 otpauth 链接添加账号，点验证码复制。\n· 全局热键 Ctrl+Alt+T：鼠标旁弹出速选窗，数字键复制（设置里可改）\n· 关窗口最小化到系统托盘，托盘右键可复制验证码/同步/退出\n· 记得导出加密备份并记住密码；同步可用自己的 WebDAV（坚果云等）", title="TOTP 验证器", sub="纯本地运行 · 点验证码复制 · 本机数据未加密，务必做加密备份",
+ "zh": dict(guide="首次使用：粘贴 otpauth 链接添加账号，点验证码复制。\n· 全局热键 Ctrl+Alt+T：鼠标旁弹出速选窗，数字键复制（设置里可改）\n· 关窗口最小化到系统托盘，托盘右键可复制验证码/同步/退出\n· 记得导出加密备份并记住密码；同步可用自己的 WebDAV（坚果云等）", title="Miauth", sub="纯本地运行 · 点验证码复制 · 本机数据未加密，务必做加密备份",
    addUri="粘贴链接添加", addManual="手动添加", delete="删除选中", export="导出加密备份", import_="导入备份",
    davUp="WebDAV 上传 ↑", davDown="WebDAV 下载 ↓", badKey="密钥错误", unnamed="未命名",
    pwTitle="备份密码", pwLabel="密码（至少 6 位）：", addTitle="添加账号", uriLabel="粘贴 otpauth:// 链接：",
@@ -82,7 +82,7 @@ STRINGS = {
    imported="导入 {0} 个账号", importFail="导入失败", pwWrong="（密码对吗？）", davTitle="WebDAV 同步",
    davUrl="文件地址（如 https://dav.jianguoyun.com/dav/totp-backup.json）：", davUser="账号：", davPass="应用密码：",
    upOk="已上传同步", synced="同步完成，新增 {0} 个", settings="设置", hotkey="全局热键（如 ctrl+alt+t）：", autostart="开机自启", openApp="打开", quit="退出", sync="同步", copyCode="复制验证码", quickPick="速选（数字键复制，Esc 关闭）", saved="设置已保存", hotkeyFail="热键注册失败（可能被占用或缺 pynput）", trayHint="已最小化到系统托盘", davFail="WebDAV 失败"),
- "en": dict(guide="First run: paste an otpauth link to add an account, click a code to copy.\n- Global hotkey Ctrl+Alt+T: quick-pick popup next to the cursor, number keys copy (configurable in Settings)\n- Closing minimizes to the system tray; tray right-click copies codes / syncs / quits\n- Export an encrypted backup and remember its password; sync via your own WebDAV", title="TOTP Authenticator", sub="Fully local · click a code to copy · local data unencrypted, keep an encrypted backup",
+ "en": dict(guide="First run: paste an otpauth link to add an account, click a code to copy.\n- Global hotkey Ctrl+Alt+T: quick-pick popup next to the cursor, number keys copy (configurable in Settings)\n- Closing minimizes to the system tray; tray right-click copies codes / syncs / quits\n- Export an encrypted backup and remember its password; sync via your own WebDAV", title="Miauth", sub="Fully local · click a code to copy · local data unencrypted, keep an encrypted backup",
    addUri="Add from link", addManual="Add manually", delete="Delete selected", export="Export encrypted backup", import_="Import backup",
    davUp="WebDAV upload ↑", davDown="WebDAV download ↓", badKey="Bad secret", unnamed="Unnamed",
    pwTitle="Backup password", pwLabel="Password (at least 6 characters):", addTitle="Add account", uriLabel="Paste otpauth:// link:",
@@ -91,7 +91,7 @@ STRINGS = {
    imported="Imported {0} account(s)", importFail="Import failed", pwWrong=" (is the password correct?)", davTitle="WebDAV sync",
    davUrl="File URL (e.g. https://dav.jianguoyun.com/dav/totp-backup.json):", davUser="Username:", davPass="App password:",
    upOk="Uploaded", synced="Synced, {0} new account(s)", settings="Settings", hotkey="Global hotkey (e.g. ctrl+alt+t):", autostart="Start at login", openApp="Open", quit="Quit", sync="Sync", copyCode="Copy code", quickPick="Quick pick (number key copies, Esc closes)", saved="Settings saved", hotkeyFail="Hotkey registration failed (in use, or pynput missing)", trayHint="Minimized to system tray", davFail="WebDAV failed"),
- "ja": dict(guide="初回ガイド：otpauth リンクを貼ってアカウント追加、コードをクリックでコピー。\n・グローバルホットキー Ctrl+Alt+T：カーソル横にクイック選択、数字キーでコピー（設定で変更可）\n・閉じるとシステムトレイに最小化。トレイ右クリックでコピー/同期/終了\n・暗号化バックアップを書き出してパスワードを覚えてください。同期は自分の WebDAV で", title="TOTP 認証アプリ", sub="完全ローカル動作 · コードをクリックでコピー · ローカルデータは未暗号化、暗号化バックアップを保管してください",
+ "ja": dict(guide="初回ガイド：otpauth リンクを貼ってアカウント追加、コードをクリックでコピー。\n・グローバルホットキー Ctrl+Alt+T：カーソル横にクイック選択、数字キーでコピー（設定で変更可）\n・閉じるとシステムトレイに最小化。トレイ右クリックでコピー/同期/終了\n・暗号化バックアップを書き出してパスワードを覚えてください。同期は自分の WebDAV で", title="Miauth", sub="完全ローカル動作 · コードをクリックでコピー · ローカルデータは未暗号化、暗号化バックアップを保管してください",
    addUri="リンクから追加", addManual="手動で追加", delete="選択を削除", export="暗号化バックアップを書き出し", import_="バックアップを読み込み",
    davUp="WebDAV アップロード ↑", davDown="WebDAV ダウンロード ↓", badKey="秘密鍵エラー", unnamed="無名",
    pwTitle="バックアップパスワード", pwLabel="パスワード（6文字以上）：", addTitle="アカウント追加", uriLabel="otpauth:// リンクを貼り付け：",
@@ -130,9 +130,9 @@ def set_autostart(enabled: bool):
         import winreg
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER,
             r"Software\Microsoft\Windows\CurrentVersion\Run", 0, winreg.KEY_SET_VALUE)
-        if enabled: winreg.SetValueEx(key, "TOTP Authenticator", 0, winreg.REG_SZ, cmd)
+        if enabled: winreg.SetValueEx(key, "Miauth", 0, winreg.REG_SZ, cmd)
         else:
-            try: winreg.DeleteValue(key, "TOTP Authenticator")
+            try: winreg.DeleteValue(key, "Miauth")
             except FileNotFoundError: pass
         winreg.CloseKey(key)
     elif sys.platform == "darwin":
@@ -151,7 +151,7 @@ def set_autostart(enabled: bool):
         desktop = Path.home() / ".config/autostart/totp-authenticator.desktop"
         if enabled:
             desktop.parent.mkdir(parents=True, exist_ok=True)
-            desktop.write_text(f"[Desktop Entry]\nType=Application\nName=TOTP Authenticator\nExec={cmd}\nX-GNOME-Autostart-enabled=true\n", encoding="utf-8")
+            desktop.write_text(f"[Desktop Entry]\nType=Application\nName=Miauth\nExec={cmd}\nX-GNOME-Autostart-enabled=true\n", encoding="utf-8")
         elif desktop.exists(): desktop.unlink()
 
 def _pynput_combo(hotkey: str) -> str:
