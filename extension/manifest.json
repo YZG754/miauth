@@ -14,7 +14,7 @@
       "strict_min_version": "109.0"
     }
   },
-  "description": "Fully local TOTP authenticator (zh/en/ja). Secrets stay in chrome.storage.local; encrypted backup & WebDAV sync.",
+  "description": "Miauth 双重验证（2FA/TOTP）验证器 / Two-Factor Authentication authenticator：纯本地生成6位双重验证码，密钥只存本机，加密备份与WebDAV同步，中文/English/日本語。",
   "host_permissions": [
     "https://*/*"
   ],
@@ -25,7 +25,7 @@
     "48": "icons/icon-48.png"
   },
   "manifest_version": 3,
-  "name": "Miauth",
+  "name": "Miauth · 双重验证",
   "permissions": [
     "storage"
   ],
