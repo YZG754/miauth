@@ -7,6 +7,9 @@
 ## Features
 
 - Add accounts by pasting an `otpauth://` link (from a QR code) or entering service / account / Base32 secret manually
+- Search accounts by service / account; pin accounts (📌) to keep them first
+- Next-code preview under each code (highlighted in the last 10 s); copying shows a "Copied" toast
+- Themes: Miaosi style by default (deep purple + purple-pink gradient + bell gold), follows system dark/light; switchable to Simple, choice remembered
 - 6-digit codes refresh every 30 seconds with a countdown bar; click a code to copy
 - Delete accounts (with confirmation)
 - Encrypted backup: password → PBKDF2-SHA256 (210k iterations) → AES-GCM; export/import, fully compatible across all platforms
@@ -143,6 +146,19 @@ cd android && ./gradlew assembleDebug
 ```
 
 Web / PWA / extension: use the `web/` or `extension/` folder as-is, no build step. Pushing a `v*` tag triggers GitHub Actions: desktop builds for all three OSes + Android APK + extension zip + web zip, published to Releases.
+
+## Changelog
+
+### v1.1.0
+
+- Account search, pinned-first sorting, next-code preview, "Copied" feedback, account count and no-match hint
+- New Miaosi theme (default): deep purple, purple-pink gradient, cat-ear and bell-gold accents, unified across web / extension / desktop
+- Automatic dark mode: both Miaosi and Simple follow the system; switch manually to Simple, choice stored locally
+- Backup compatibility: pinned state syncs inside the encrypted backup; old backups still import
+
+### v1.0.1
+
+- Renamed to Miauth, title states two-factor authentication, trilingual README with full download/usage guide
 
 ## License
 
