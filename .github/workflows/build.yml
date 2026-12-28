@@ -12,19 +12,19 @@ jobs:
         include:
           - os: windows-latest
             name: windows
-            artifact: TOTP-Authenticator-windows.exe
-            pyinstaller: pyinstaller --onefile --windowed --collect-all pynput --name TOTP-Authenticator desktop/totp_app.py
-            out: dist/TOTP-Authenticator.exe
+            artifact: Miauth-windows.exe
+            pyinstaller: pyinstaller --onefile --windowed --collect-all pynput --name Miauth desktop/totp_app.py
+            out: dist/Miauth.exe
           - os: macos-latest
             name: macos
-            artifact: TOTP-Authenticator-macos.zip
-            pyinstaller: pyinstaller --windowed --collect-all pynput --name TOTP-Authenticator desktop/totp_app.py && ditto -c -k --keepParent dist/TOTP-Authenticator.app dist/TOTP-Authenticator-macos.zip
-            out: dist/TOTP-Authenticator-macos.zip
+            artifact: Miauth-macos.zip
+            pyinstaller: pyinstaller --windowed --collect-all pynput --name Miauth desktop/totp_app.py && ditto -c -k --keepParent dist/Miauth.app dist/Miauth-macos.zip
+            out: dist/Miauth-macos.zip
           - os: ubuntu-latest
             name: linux
-            artifact: TOTP-Authenticator-linux
-            pyinstaller: pyinstaller --onefile --collect-all pynput --name TOTP-Authenticator-linux desktop/totp_app.py
-            out: dist/TOTP-Authenticator-linux
+            artifact: Miauth-linux
+            pyinstaller: pyinstaller --onefile --collect-all pynput --name Miauth-linux desktop/totp_app.py
+            out: dist/Miauth-linux
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -55,23 +55,23 @@ jobs:
           python3 inject-widget.py
           npx cap sync android
           cd android && ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../../TOTP-Authenticator-android.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Miauth-android.apk
       - uses: actions/upload-artifact@v4
-        with: {name: android, path: TOTP-Authenticator-android.apk}
+        with: {name: android, path: Miauth-android.apk}
   extension:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cd extension && zip -r ../TOTP-Authenticator-extension.zip . -x "*.DS_Store"
+      - run: cd extension && zip -r ../Miauth-extension.zip . -x "*.DS_Store"
       - uses: actions/upload-artifact@v4
-        with: {name: extension, path: TOTP-Authenticator-extension.zip}
+        with: {name: extension, path: Miauth-extension.zip}
   web:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cd web && zip -r ../TOTP-Authenticator-web-pwa.zip .
+      - run: cd web && zip -r ../Miauth-web-pwa.zip .
       - uses: actions/upload-artifact@v4
-        with: {name: web-pwa, path: TOTP-Authenticator-web-pwa.zip}
+        with: {name: web-pwa, path: Miauth-web-pwa.zip}
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [desktop, android, extension, web]
@@ -81,7 +81,7 @@ jobs:
         with: {path: artifacts, merge-multiple: true}
       - run: |
           cd artifacts
-          [ -f TOTP-Authenticator.exe ] && mv TOTP-Authenticator.exe TOTP-Authenticator-windows.exe || true
+          [ -f Miauth.exe ] && mv Miauth.exe Miauth-windows.exe || true
           ls -la
       - uses: softprops/action-gh-release@v2
         with:
