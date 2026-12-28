@@ -1,4 +1,4 @@
-# TOTP 認証アプリ
+# Miauth
 
 [中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
 
@@ -20,13 +20,13 @@
 
 | プラットフォーム | 形式 | インストール |
 |---|---|---|
-| Windows | `TOTP-Authenticator-windows.exe` | [Releases](../../releases) からダウンロードしてダブルクリック。インストーラー不要 |
-| macOS | `TOTP-Authenticator-macos.zip` | 解凍して `.app` を開く。初回ブロック時は右クリック → 開く |
-| Linux | `TOTP-Authenticator-linux` | ダウンロード後 `chmod +x` して実行（GUI必須） |
-| Android | `TOTP-Authenticator-android.apk` | APK をインストール（「不明なアプリのインストール」を許可） |
-| Chrome / Edge | ブラウザ拡張（Manifest V3） | `TOTP-Authenticator-extension.zip` を解凍 → 拡張機能ページでデベロッパーモード有効 →「パッケージ化されていない拡張機能を読み込む」でフォルダ選択 |
+| Windows | `Miauth-windows.exe` | [Releases](../../releases) からダウンロードしてダブルクリック。インストーラー不要 |
+| macOS | `Miauth-macos.zip` | 解凍して `.app` を開く。初回ブロック時は右クリック → 開く |
+| Linux | `Miauth-linux` | ダウンロード後 `chmod +x` して実行（GUI必須） |
+| Android | `Miauth-android.apk` | APK をインストール（「不明なアプリのインストール」を許可） |
+| Chrome / Edge | ブラウザ拡張（Manifest V3） | `Miauth-extension.zip` を解凍 → 拡張機能ページでデベロッパーモード有効 →「パッケージ化されていない拡張機能を読み込む」でフォルダ選択 |
 | Firefox | 同じ拡張パッケージ | `about:debugging` →「この Firefox」→「一時的なアドオンを読み込む」で `manifest.json` を選択（一時的。再起動後は再読み込み） |
-| Web / PWA | Webページ | `TOTP-Authenticator-web-pwa.zip` を解凍して `index.html` を開く。https/localhost で配信すれば「アプリをインストール / ホーム画面に追加」可能 |
+| Web / PWA | Webページ | `Miauth-web-pwa.zip` を解凍して `index.html` を開く。https/localhost で配信すれば「アプリをインストール / ホーム画面に追加」可能 |
 
 ## 同期の設定（WebDAV、堅果雲の例）
 

@@ -1,4 +1,4 @@
-# TOTP Authenticator
+# Miauth
 
 [中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
 
@@ -22,13 +22,13 @@ A fully local TOTP two-factor (2FA) authenticator. There is no server of ours: s
 
 | Platform | Form | Install |
 |---|---|---|
-| Windows | `TOTP-Authenticator-windows.exe` | Download from [Releases](../../releases), double-click; no installer |
-| macOS | `TOTP-Authenticator-macos.zip` | Unzip and open the `.app`; if blocked first time, right-click → Open |
-| Linux | `TOTP-Authenticator-linux` | Download, `chmod +x`, run (GUI required) |
-| Android | `TOTP-Authenticator-android.apk` | Install the APK (allow "install unknown apps") |
-| Chrome / Edge | Browser extension (Manifest V3) | Download `TOTP-Authenticator-extension.zip`, unzip → extensions page → enable Developer mode → "Load unpacked" and pick the folder |
+| Windows | `Miauth-windows.exe` | Download from [Releases](../../releases), double-click; no installer |
+| macOS | `Miauth-macos.zip` | Unzip and open the `.app`; if blocked first time, right-click → Open |
+| Linux | `Miauth-linux` | Download, `chmod +x`, run (GUI required) |
+| Android | `Miauth-android.apk` | Install the APK (allow "install unknown apps") |
+| Chrome / Edge | Browser extension (Manifest V3) | Download `Miauth-extension.zip`, unzip → extensions page → enable Developer mode → "Load unpacked" and pick the folder |
 | Firefox | Same extension package | `about:debugging` → "This Firefox" → "Load Temporary Add-on", pick `manifest.json` (temporary; reload after restart) |
-| Web / PWA | Web page | Download `TOTP-Authenticator-web-pwa.zip`, unzip, open `index.html`; serve over https/localhost to "Install app / Add to Home Screen" |
+| Web / PWA | Web page | Download `Miauth-web-pwa.zip`, unzip, open `index.html`; serve over https/localhost to "Install app / Add to Home Screen" |
 
 ## Sync setup (WebDAV, Jianguoyun example)
 

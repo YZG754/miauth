@@ -1,4 +1,4 @@
-# TOTP 验证器
+# Miauth
 
 [中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
 
@@ -22,13 +22,13 @@
 
 | 平台 | 形式 | 安装 |
 |---|---|---|
-| Windows | `TOTP-Authenticator-windows.exe` | 在 [Releases](../../releases) 下载，双击运行，无需安装 |
-| macOS | `TOTP-Authenticator-macos.zip` | 解压后打开 `.app`；首次被拦截时右键 → 打开 |
-| Linux | `TOTP-Authenticator-linux` | 下载后 `chmod +x` 再运行（需图形界面） |
-| Android | `TOTP-Authenticator-android.apk` | 下载 APK 安装（需允许「安装未知应用」） |
-| Chrome / Edge | 浏览器扩展（Manifest V3） | 下载 `TOTP-Authenticator-extension.zip` 解压 → 扩展管理页开启「开发者模式」→「加载已解压的扩展程序」选该文件夹 |
+| Windows | `Miauth-windows.exe` | 在 [Releases](../../releases) 下载，双击运行，无需安装 |
+| macOS | `Miauth-macos.zip` | 解压后打开 `.app`；首次被拦截时右键 → 打开 |
+| Linux | `Miauth-linux` | 下载后 `chmod +x` 再运行（需图形界面） |
+| Android | `Miauth-android.apk` | 下载 APK 安装（需允许「安装未知应用」） |
+| Chrome / Edge | 浏览器扩展（Manifest V3） | 下载 `Miauth-extension.zip` 解压 → 扩展管理页开启「开发者模式」→「加载已解压的扩展程序」选该文件夹 |
 | Firefox | 同一扩展包 | `about:debugging` →「此 Firefox」→「临时载入附加组件」选 `manifest.json`（临时载入，重启后需重载） |
-| Web / PWA | 网页版 | 下载 `TOTP-Authenticator-web-pwa.zip` 解压，浏览器打开 `index.html` 即可；放到 https 或 localhost 后可「安装应用 / 添加到主屏幕」当 App 用 |
+| Web / PWA | 网页版 | 下载 `Miauth-web-pwa.zip` 解压，浏览器打开 `index.html` 即可；放到 https 或 localhost 后可「安装应用 / 添加到主屏幕」当 App 用 |
 
 ## 同步怎么设置（WebDAV，以坚果云为例）
 
